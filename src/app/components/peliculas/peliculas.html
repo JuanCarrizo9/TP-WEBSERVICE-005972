@@ -1,0 +1,70 @@
+<div class="container mt-5">
+    <h2 class="mb-4 text-primary fw-bold">Resultados de la Busqueda</h2>
+
+    <div class="row mb-4">
+        <div class="col-12 col-md-6">
+            <div class="input-group">
+                <input 
+                    type="text"
+                    class="form-control border-primary"
+                    placeholder="Ingresa una pelicula o serie..."
+                    #txtBuscar
+                    (keyup.enter)="realizarBusqueda(txtBuscar.value)"
+                >
+
+                <button
+                    class="btn btn-primary"
+                    type="button"
+                    (click)="realizarBusqueda(txtBuscar.value)"
+                >
+                    Buscar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if(cargando()) {
+        <div class="alert alert-info text-center">
+            Cargando informacion desde IMDb...
+        </div>
+    } @else {
+        <div class="row">
+            @for(peli of peliculasLista(); track $index){
+                <div class="col-12 col-md-4 col-lg-3 mb-4">
+                    <div class="card h-100 shadow-sm">
+
+                        <img 
+                            [src]="peli.primaryImage || 'assets/poster.jpg'" 
+                            (error)="peli.primaryImage = 'assets/poster.jpg'"
+                            class="card-img-top"
+                            alt="Poster de la pelicula"
+                            style="height: 350px; object-fit: cover;"
+                        >
+
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fw-bold">{{ peli.primaryTitle || peli.title}}</h5>
+
+                            <p class="card-text text-muted mb-2">
+                                Year: {{peli.startYear || 'Desconocido'}}
+                            </p>
+
+                            <p class="card-text text-muted mb-2">
+                                Description: {{peli.description || '...'}}
+                            </p>
+
+                            <p class="card-text text-muted mb-2">
+                                Genre: {{ peli.genres ? peli.genres[0] : 'Desconocido'}}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            } @empty {
+                <div class="col-12">
+                    <div class="alert alert-warning text-center">
+                        No se encontraron peliculas.
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,91 @@
+<div class="container mt-5 d-flex justify-content-center">
+  <div class="card p-4 shadow-lg border border-secondary" 
+       style="max-width: 500px; width: 100%; background-color: #000000; border-radius: 16px; border-color: #212529 !important;">
+    
+    <div class="text-center mb-4">
+      <h3 class="fw-bold text-white mb-1">Conversor de Monedas</h3>
+      <p class="text-white small">Tipos de cambio internacionales en tiempo real</p>
+    </div>
+
+    @if (cargandoMonedas()) {
+      <div class="text-center p-5">
+        <div class="spinner-border text-white" role="status"></div>
+        <p class="mt-3 text-white small">Sincronizando divisas globales...</p>
+      </div>
+    } @else {
+      <div class="card-body p-0">
+        
+        <div class="mb-4">
+          <label class="form-label text-white small fw-bold text-uppercase tracking-wider">Monto a convertir</label>
+          <div class="input-group">
+            <span class="input-group-text bg-dark text-white border-secondary" style="background-color: #111111 !important; border-color: #333333 !important;">$</span>
+            <input 
+              type="number" 
+              class="form-control bg-dark text-white border-secondary fs-5" 
+              placeholder="0.00"
+              style="background-color: #111111 !important; border-color: #333333 !important;"
+              [value]="cantidad()"
+              (input)="cantidad.set(+$any($event.target).value)"
+            >
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-6">
+            <label class="form-label text-white small fw-bold text-uppercase tracking-wider">De</label>
+            <select 
+              class="form-select bg-dark text-white border-secondary"
+              style="background-color: #111111 !important; border-color: #333333 !important;"
+              [value]="monedaOrigen()"
+              (change)="monedaOrigen.set($any($event.target).value)"
+            >
+              @for (moneda of listaMonedas(); track $index) {
+                <option [value]="moneda">{{ moneda }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="col-6">
+            <label class="form-label text-white small fw-bold text-uppercase tracking-wider">A</label>
+            <select 
+              class="form-select bg-dark text-white border-secondary"
+              style="background-color: #111111 !important; border-color: #333333 !important;"
+              [value]="monedaDestino()"
+              (change)="monedaDestino.set($any($event.target).value)"
+            >
+              @for (moneda of listaMonedas(); track $index) {
+                <option [value]="moneda">{{ moneda }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <button 
+          class="btn btn-light w-100 fw-bold py-2.5 text-uppercase mb-4"
+          style="border-radius: 8px; transition: 0.3s;"
+          [disabled]="cargandoConversion() || cantidad() <= 0"
+          (click)="realizarConversion()"
+        >
+          @if (cargandoConversion()) {
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Calculando...
+          } @else {
+            Procesar Conversión
+          }
+        </button>
+
+        @if (resultado() !== null && !cargandoConversion()) {
+          <div class="p-3 text-center rounded border border-secondary" 
+               style="background-color: #111111; border-color: #333333 !important;">
+            <p class="text-white small mb-1">{{ cantidad() }} {{ monedaOrigen() }} equivale a</p>
+            <h3 class="text-white fw-bold m-0 tracking-wide">
+              {{ resultado() | number:'1.2-2' }} <span class="text-white small fs-5">{{ monedaDestino() }}</span>
+            </h3>
+          </div>
+        }
+
+      </div>
+    }
+
+  </div>
+</div>
